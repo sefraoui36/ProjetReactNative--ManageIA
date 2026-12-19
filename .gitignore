@@ -1,0 +1,20 @@
+﻿# Node / Expo
+node_modules/
+mobile/.expo/
+mobile/dist/
+backend/dist/
+
+# Python
+ai-engine/.venv/
+__pycache__/
+*.pyc
+
+# Secrets & fichiers locaux
+.env
+*.local
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
