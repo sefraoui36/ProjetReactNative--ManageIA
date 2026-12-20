@@ -1,0 +1,53 @@
+{
+  "name": "Managia • Walid • journal",
+  "nodes": [
+    {
+      "name": "Entrée",
+      "id": "Entrée",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Journal PostgreSQL",
+      "id": "Journal PostgreSQL",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH input AS (SELECT $1::jsonb AS j)\nINSERT INTO walid.decisions (id,action,confidence,metric,unit,baseline,target,applied_at,due_at)\nSELECT j->>'id',j->>'action',j->>'confidence',j->>'metric',j->>'unit',\n(j->>'baseline')::numeric,(j->>'target')::numeric,(j->>'applied_at')::timestamptz,(j->>'due_at')::timestamptz\nFROM input WHERE j->>'status'='applied' AND (j->>'applied_at')::timestamptz <= now()\nON CONFLICT (id) DO NOTHING RETURNING *",
+        "options": {
+          "queryReplacement": "={{ [JSON.stringify($json)] }}",
+          "queryBatching": "independently"
+        }
+      },
+      "position": [
+        320,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Entrée": {
+      "main": [
+        [
+          {
+            "node": "Journal PostgreSQL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
