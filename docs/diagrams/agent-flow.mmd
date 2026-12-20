@@ -1,0 +1,10 @@
+﻿flowchart TD
+    A[Schedule Trigger / Webhook] --> B[Import CSV/Excel & Lecture Postgres - Salma / Soukaina]
+    B --> C[Détection IF/Code: rupture, baisse ventes, retard - Salma]
+    C -->|Problème détecté| D[AI Agent n8n - Ghita]
+    D --> E[Outils Python HTTP: forecast, simulate, decision - Douaa]
+    E --> F[Basic LLM Chain: explication 2-3 phrases - Walid]
+    F --> G[Alerte Push Mobile - Salma]
+    G --> H[Nœud Wait: validation / modification / report - Ghita]
+    H --> I[Journal des décisions Postgres - Walid]
+    I --> J[Workflow suivi d impact différé - Walid]

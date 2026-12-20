@@ -1,0 +1,11 @@
+﻿{
+  "owner": "Ghita",
+  "branch": "feature/auth-arch",
+  "nodes": [
+    "Schedule Trigger",
+    "Webhook",
+    "AI Agent",
+    "Wait"
+  ],
+  "reliability_rule": "Python computes all numbers; LLM only explains in 2-3 sentences."
+}
