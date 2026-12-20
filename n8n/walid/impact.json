@@ -1,0 +1,57 @@
+{
+  "name": "Managia • Walid • impact",
+  "nodes": [
+    {
+      "name": "Chaque heure",
+      "id": "Chaque heure",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Mesurer les décisions échues",
+      "id": "Mesurer les décisions échues",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM walid.review_due()",
+        "options": {}
+      },
+      "position": [
+        320,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Chaque heure": {
+      "main": [
+        [
+          {
+            "node": "Mesurer les décisions échues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
