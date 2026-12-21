@@ -1,0 +1,56 @@
+@startuml Managia_UseCase
+left to right direction
+skinparam actorStyle awesome
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+
+title Diagramme de cas d'utilisation — Projet Managia
+
+actor "Utilisateur" as U
+actor "Manager\n(Gérant PME)" as M
+actor "Responsable\nachats" as RA
+actor "Commercial" as C
+actor "Planificateur /\nWebhook (n8n)" as N8N
+
+M -|> U
+RA -|> U
+C -|> U
+
+rectangle "Système Managia" {
+  usecase "S'authentifier" as UC1
+  usecase "Importer données (CSV / Excel)" as UC2
+  usecase "Consulter tableau de bord & ventes" as UC3
+  usecase "Suivre la performance de l'équipe" as UC4
+  usecase "Dialoguer avec l'Agent IA" as UC5
+  usecase "Consulter prévisions &\nsimuler « Et si ? »" as UC6
+  usecase "Analyser achats & commandes" as UC7
+  usecase "Consulter ses objectifs\net performances" as UC8
+  usecase "Valider, modifier ou reporter\nune décision" as UC9
+  usecase "Surveiller données &\ndétecter anomalies" as UC10
+  usecase "Générer recommandation\n& alerte (n8n)" as UC11
+  usecase "Journaliser & suivre l'impact" as UC12
+}
+
+U --> UC1
+
+M --> UC2
+M --> UC3
+M --> UC4
+M --> UC5
+M --> UC6
+M --> UC7
+M --> UC9
+
+RA --> UC6
+RA --> UC7
+
+C --> UC8
+
+N8N --> UC10
+N8N --> UC12
+
+UC11 .> UC10 : <<extend>>
+UC9 .> UC11 : <<include>>
+UC12 .> UC9 : <<extend>>
+@enduml
