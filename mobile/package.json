@@ -4,6 +4,7 @@
     "axios": "^1.22.0"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.4"
   }
 }
