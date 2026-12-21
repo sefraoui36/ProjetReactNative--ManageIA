@@ -1,0 +1,76 @@
+{
+  "name": "Managia • Salma • import-csv-excel",
+  "nodes": [
+    {
+      "name": "Entrée",
+      "id": "Entrée",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Extraire CSV / Excel",
+      "id": "Extraire CSV / Excel",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "parameters": {
+        "operation": "fromCsv",
+        "options": {
+          "headerRow": true
+        }
+      },
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "name": "Normaliser données",
+      "id": "Normaliser données",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const rows = $input.all().map((item) => {\n  const r = item.json;\n  return {\n    produit: String(r.produit ?? r.product ?? '').trim(),\n    stock_actuel: Number(r.stock_actuel ?? r.stock ?? 0),\n    ventes_jour_moy: Number(r.ventes_jour_moy ?? r.daily_sales ?? 0),\n    ventes_semaine_actuelle: Number(r.ventes_semaine_actuelle ?? 0),\n    ventes_semaine_precedente: Number(r.ventes_semaine_precedente ?? 0),\n    delai_fournisseur_jours: Number(r.delai_fournisseur_jours ?? 0),\n    retard_fournisseur_jours: Number(r.retard_fournisseur_jours ?? 0),\n    fournisseur: String(r.fournisseur ?? r.supplier ?? '').trim(),\n    source: r.source ?? 'csv_excel'\n  };\n});\n\nreturn rows.filter((r) => r.produit.length > 0).map((r) => ({ json: r }));"
+      },
+      "position": [
+        540,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Entrée": {
+      "main": [
+        [
+          {
+            "node": "Extraire CSV / Excel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraire CSV / Excel": {
+      "main": [
+        [
+          {
+            "node": "Normaliser données",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
