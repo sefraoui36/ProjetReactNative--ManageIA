@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Modal,
   SafeAreaView,
@@ -18,6 +18,7 @@ import {
   Produit,
   TENDANCES_MENSUELLES,
 } from './mockData';
+import { fetchVentesAchats } from './ventesAchatsService';
 
 type Onglet = 'ventes' | 'achats';
 type FicheSelection =
@@ -36,62 +37,85 @@ export default function VentesAchatsScreen() {
   const [filtreAchat, setFiltreAchat] = useState('Tous');
   const [fiche, setFiche] = useState<FicheSelection>(null);
 
+  const [produits, setProduits] = useState(PRODUITS);
+  const [clients, setClients] = useState(CLIENTS);
+  const [fournisseurs, setFournisseurs] = useState(FOURNISSEURS);
+  const [tendances, setTendances] = useState(TENDANCES_MENSUELLES);
+
+  useEffect(() => {
+    fetchVentesAchats().then((data) => {
+      setProduits(data.produits);
+      setClients(data.clients);
+      setFournisseurs(data.fournisseurs);
+      setTendances(data.tendances);
+    });
+  }, []);
+
   const caTotal = useMemo(
-    () => PRODUITS.reduce((acc, p) => acc + p.prixVente * p.quantiteVendue, 0),
-    []
+    () => produits.reduce((acc, p) => acc + p.prixVente * p.quantiteVendue, 0),
+    [produits]
   );
   const margeTotale = useMemo(
     () =>
-      PRODUITS.reduce(
+      produits.reduce(
         (acc, p) => acc + (p.prixVente - p.coutAchat) * p.quantiteVendue,
         0
       ),
-    []
+    [produits]
   );
   const coutTotalAchats = useMemo(
-    () => FOURNISSEURS.reduce((acc, f) => acc + f.coutTotal, 0),
-    []
+    () => fournisseurs.reduce((acc, f) => acc + f.coutTotal, 0),
+    [fournisseurs]
   );
 
   const produitsFiltres = useMemo(() => {
     const q = recherche.trim().toLowerCase();
-    return PRODUITS.filter((p) => {
-      const matchCat = filtreVente === 'Tous' || p.categorie === filtreVente;
-      const matchSearch =
-        !q ||
-        p.nom.toLowerCase().includes(q) ||
-        p.categorie.toLowerCase().includes(q);
-      return matchCat && matchSearch;
-    }).sort(
-      (a, b) =>
-        (b.prixVente - b.coutAchat) * b.quantiteVendue -
-        (a.prixVente - a.coutAchat) * a.quantiteVendue
-    );
-  }, [recherche, filtreVente]);
+    return produits
+      .filter((p) => {
+        const matchCat = filtreVente === 'Tous' || p.categorie === filtreVente;
+        const matchSearch =
+          !q ||
+          p.nom.toLowerCase().includes(q) ||
+          p.categorie.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      })
+      .sort(
+        (a, b) =>
+          (b.prixVente - b.coutAchat) * b.quantiteVendue -
+          (a.prixVente - a.coutAchat) * a.quantiteVendue
+      );
+  }, [produits, recherche, filtreVente]);
 
   const clientsFiltres = useMemo(() => {
     const q = recherche.trim().toLowerCase();
-    return CLIENTS.filter(
-      (c) =>
-        !q ||
-        c.nom.toLowerCase().includes(q) ||
-        c.ville.toLowerCase().includes(q)
-    ).sort((a, b) => b.margeGeneree - a.margeGeneree);
-  }, [recherche]);
+    return clients
+      .filter(
+        (c) =>
+          !q ||
+          c.nom.toLowerCase().includes(q) ||
+          c.ville.toLowerCase().includes(q)
+      )
+      .sort((a, b) => b.margeGeneree - a.margeGeneree);
+  }, [clients, recherche]);
 
   const fournisseursFiltres = useMemo(() => {
     const q = recherche.trim().toLowerCase();
-    return FOURNISSEURS.filter((f) => {
-      const matchStatut = filtreAchat === 'Tous' || f.statut === filtreAchat;
-      const matchSearch =
-        !q ||
-        f.nom.toLowerCase().includes(q) ||
-        f.categorie.toLowerCase().includes(q);
-      return matchStatut && matchSearch;
-    }).sort((a, b) => b.coutTotal - a.coutTotal);
-  }, [recherche, filtreAchat]);
+    return fournisseurs
+      .filter((f) => {
+        const matchStatut = filtreAchat === 'Tous' || f.statut === filtreAchat;
+        const matchSearch =
+          !q ||
+          f.nom.toLowerCase().includes(q) ||
+          f.categorie.toLowerCase().includes(q);
+        return matchStatut && matchSearch;
+      })
+      .sort((a, b) => b.coutTotal - a.coutTotal);
+  }, [fournisseurs, recherche, filtreAchat]);
 
-  const maxVenteMois = Math.max(...TENDANCES_MENSUELLES.map((t) => t.ventes));
+  const maxVenteMois = useMemo(
+    () => Math.max(...tendances.map((t) => t.ventes), 1),
+    [tendances]
+  );
 
   return (
     <SafeAreaView style={styles.container}>
@@ -191,7 +215,7 @@ export default function VentesAchatsScreen() {
             <View style={styles.card}>
               <Text style={styles.sectionTitle}>Tendances des ventes (6 mois)</Text>
               <View style={styles.chartRow}>
-                {TENDANCES_MENSUELLES.map((item) => {
+                {tendances.map((item) => {
                   const heightPct = Math.round(
                     (item.ventes / maxVenteMois) * 100
                   );
@@ -290,7 +314,7 @@ export default function VentesAchatsScreen() {
               </View>
               <View style={styles.kpiCard}>
                 <Text style={styles.kpiLabel}>Fournisseurs actifs</Text>
-                <Text style={styles.kpiValue}>{FOURNISSEURS.length}</Text>
+                <Text style={styles.kpiValue}>{fournisseurs.length}</Text>
               </View>
             </View>
 
