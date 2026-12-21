@@ -1,0 +1,91 @@
+{
+  "name": "Managia • Salma • alertes-push",
+  "nodes": [
+    {
+      "name": "Entrée",
+      "id": "Entrée",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Préparer notification push",
+      "id": "Préparer notification push",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const d = $json;\nconst firstAnomaly = Array.isArray(d.anomalies) && d.anomalies.length > 0\n  ? d.anomalies[0]\n  : { type: 'alerte_generale', severite: 'moyenne', constat: 'Nouvelle recommandation disponible.' };\n\nconst titreMap = {\n  rupture_probable: 'Alerte rupture probable',\n  baisse_ventes: 'Alerte baisse des ventes',\n  retard_fournisseur: 'Alerte retard fournisseur'\n};\n\nreturn {\n  json: {\n    to: d.expo_push_token ?? '',\n    title: titreMap[firstAnomaly.type] ?? 'Alerte Managia',\n    body: d.text ?? firstAnomaly.constat,\n    sound: 'default',\n    data: {\n      type: firstAnomaly.type,\n      severite: firstAnomaly.severite,\n      produit: d.produit ?? null,\n      decision_id: d.decision_id ?? null\n    }\n  }\n};"
+      },
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "name": "Envoyer alerte push (HTTP)",
+      "id": "Envoyer alerte push (HTTP)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "https://exp.host/--/api/v2/push/send",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ to: $json.to, title: $json.title, body: $json.body, sound: $json.sound, data: $json.data }) }}",
+        "options": {}
+      },
+      "position": [
+        540,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Entrée": {
+      "main": [
+        [
+          {
+            "node": "Préparer notification push",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer notification push": {
+      "main": [
+        [
+          {
+            "node": "Envoyer alerte push (HTTP)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

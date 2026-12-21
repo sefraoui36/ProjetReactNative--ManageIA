@@ -1,0 +1,92 @@
+{
+  "name": "Managia • Salma • detection-anomalies",
+  "nodes": [
+    {
+      "name": "Entrée",
+      "id": "Entrée",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Analyser anomalies",
+      "id": "Analyser anomalies",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const d = $json;\nconst anomalies = [];\n\n// 1. Rupture de stock probable (<= 7 jours de vente restants)\nconst stock = Number(d.stock_actuel ?? 0);\nconst ventesJour = Number(d.ventes_jour_moy ?? 0);\nif (ventesJour > 0) {\n  const joursCouverture = stock / ventesJour;\n  const seuilRupture = Math.max(7, Number(d.delai_fournisseur_jours ?? 0) + 2);\n  if (joursCouverture <= seuilRupture) {\n    anomalies.push({\n      type: 'rupture_probable',\n      severite: joursCouverture <= 3 ? 'critique' : 'elevee',\n      produit: d.produit,\n      constat: `Stock du produit ${d.produit} = ${joursCouverture.toFixed(1)} jours de vente (stock: ${stock}, ventes moy.: ${ventesJour}/j).`\n    });\n  }\n}\n\n// 2. Baisse des ventes (>= 20% par rapport à la semaine précédente)\nconst curr = Number(d.ventes_semaine_actuelle ?? 0);\nconst prev = Number(d.ventes_semaine_precedente ?? 0);\nif (prev > 0 && curr < prev) {\n  const variationPct = ((curr - prev) / prev) * 100;\n  if (variationPct <= -20) {\n    anomalies.push({\n      type: 'baisse_ventes',\n      severite: variationPct <= -35 ? 'elevee' : 'moyenne',\n      produit: d.produit,\n      constat: `Baisse des ventes sur ${d.produit} : ${variationPct.toFixed(1)}% (${curr} vs ${prev}).`\n    });\n  }\n}\n\n// 3. Retard fournisseur (> 0 jour)\nconst retard = Number(d.retard_fournisseur_jours ?? 0);\nif (retard > 0) {\n  anomalies.push({\n    type: 'retard_fournisseur',\n    severite: retard >= 3 ? 'elevee' : 'moyenne',\n    produit: d.produit,\n    fournisseur: d.fournisseur ?? 'Inconnu',\n    constat: `Retard fournisseur (${d.fournisseur ?? 'Inconnu'}) de ${retard} jour(s) pour ${d.produit}.`\n  });\n}\n\nreturn {\n  json: {\n    ...d,\n    anomalie_detectee: anomalies.length > 0,\n    anomalies\n  }\n};"
+      },
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "name": "Anomalie détectée ?",
+      "id": "Anomalie détectée ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-anomalie",
+              "leftValue": "={{ $json.anomalie_detectee }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "position": [
+        540,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Entrée": {
+      "main": [
+        [
+          {
+            "node": "Analyser anomalies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyser anomalies": {
+      "main": [
+        [
+          {
+            "node": "Anomalie détectée ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
