@@ -1,0 +1,45 @@
+{
+  "name": "MANAGIA - Analyse des Ventes",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ventes-analyse",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-ventes",
+      "name": "Webhook Ventes",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const produits = $input.first().json.produits || [];\nconst clients = $input.first().json.clients || [];\n\nconst caTotal = produits.reduce((acc, p) => acc + (p.prixVente * p.quantiteVendue), 0);\nconst margeTotale = produits.reduce((acc, p) => acc + ((p.prixVente - p.coutAchat) * p.quantiteVendue), 0);\n\nconst topProduits = [...produits]\n  .map(p => ({ ...p, marge: (p.prixVente - p.coutAchat) * p.quantiteVendue }))\n  .sort((a, b) => b.marge - a.marge)\n  .slice(0, 5);\n\nconst topClients = [...clients]\n  .sort((a, b) => (b.margeGeneree || 0) - (a.margeGeneree || 0))\n  .slice(0, 5);\n\nreturn [{\n  json: {\n    caTotal,\n    margeTotale,\n    topProduits,\n    topClients,\n    genereLe: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "code-analyse-ventes",
+      "name": "Calcul Rentabilité & Tendances",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Ventes": {
+      "main": [
+        [
+          {
+            "node": "Calcul Rentabilité & Tendances",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
