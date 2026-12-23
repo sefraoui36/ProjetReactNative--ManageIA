@@ -1,0 +1,45 @@
+{
+  "name": "MANAGIA - Analyse des Achats",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "achats-analyse",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-achats",
+      "name": "Webhook Achats",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const fournisseurs = $input.first().json.fournisseurs || [];\n\nconst coutTotalAchats = fournisseurs.reduce((acc, f) => acc + (f.coutTotal || 0), 0);\nconst enRetard = fournisseurs.filter(f => f.statut === 'En retard');\nconst classementCouts = [...fournisseurs].sort((a, b) => (b.coutTotal || 0) - (a.coutTotal || 0));\n\nreturn [{\n  json: {\n    coutTotalAchats,\n    nombreFournisseurs: fournisseurs.length,\n    fournisseursEnRetard: enRetard,\n    classementCouts,\n    genereLe: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "code-analyse-achats",
+      "name": "Analyse Fournisseurs & Coûts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Achats": {
+      "main": [
+        [
+          {
+            "node": "Analyse Fournisseurs & Coûts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
