@@ -1,0 +1,86 @@
+{
+  "name": "tool_forecast_demand",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        -112
+      ],
+      "id": "c31edbd5-008f-475b-9f4d-cf8226a13a9b",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"produit_id\": \"X\",\n  \"stock_actuel\": 210,\n  \"ventes_moyennes_jour\": 35,\n  \"historique_mois\": 12,\n  \"horizon_jours\": 14,\n  \"evenement_local\": \"Ramadan\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        96,
+        -112
+      ],
+      "id": "04cab096-59c9-4d1a-90a9-6a25c47e14e3",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/forecast_demand",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        320,
+        -112
+      ],
+      "id": "4868e8a6-8983-4a89-bd57-56d47b1fab15",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "fa000b21-68e5-49fa-926a-7df1d2421700",
+  "meta": {
+    "instanceId": "1a3a28a78b2115f50c237ed033c799bb10e94bc2bdf455bc6cc00516197db930"
+  },
+  "nodeGroups": [],
+  "id": "V4sFEe00vET9xt4T",
+  "tags": []
+}

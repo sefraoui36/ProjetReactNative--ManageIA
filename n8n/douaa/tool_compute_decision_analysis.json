@@ -1,0 +1,86 @@
+{
+  "name": "tool_compute_decision_analysis",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        -112
+      ],
+      "id": "a75536a1-7f97-4f83-ab21-eace708e16a1",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"produit_id\": \"X\",\n  \"stock_actuel\": 210,\n  \"ventes_moyennes_jour\": 35,\n  \"fournisseur\": \"Fournisseur A\",\n  \"delai_livraison_jours\": 4,\n  \"jours_couverture\": 8,\n  \"prix_vente_unitaire\": 60,\n  \"cout_achat_unitaire\": 40,\n  \"historique_mois\": 12,\n  \"evenement_local\": \"Aucun\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        96,
+        -112
+      ],
+      "id": "566104a7-13be-460e-a2f1-9d6082514edb",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/compute_decision_analysis",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        320,
+        -112
+      ],
+      "id": "ffe071d8-41b5-425e-a467-6ddeeb5fafd0",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "15ea0b14-592a-4423-a1ff-fbdd7dbfab29",
+  "meta": {
+    "instanceId": "1a3a28a78b2115f50c237ed033c799bb10e94bc2bdf455bc6cc00516197db930"
+  },
+  "nodeGroups": [],
+  "id": "Mg1JGCwipkxUzxWb",
+  "tags": []
+}

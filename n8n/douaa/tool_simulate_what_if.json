@@ -1,0 +1,86 @@
+{
+  "name": "tool_simulate_what_if",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        -112
+      ],
+      "id": "ce788686-0500-4e34-a899-c0a497ad9cd6",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"produit_id\": \"X\",\n  \"stock_actuel\": 210,\n  \"ventes_moyennes_jour\": 35,\n  \"tresorerie_actuelle\": 50000,\n  \"prix_vente_actuel\": 60,\n  \"cout_achat_unitaire\": 40,\n  \"nouvelle_quantite_achat\": 250,\n  \"nouveau_prix_vente\": 58,\n  \"horizon_jours\": 14\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        96,
+        -112
+      ],
+      "id": "45e67b75-29c3-41e0-98ca-75d34b143c64",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/simulate_what_if",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        320,
+        -112
+      ],
+      "id": "e600f09e-4572-48c4-9402-ca928acd92c9",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "60d27842-ebae-451a-9559-afceb1292e61",
+  "meta": {
+    "instanceId": "1a3a28a78b2115f50c237ed033c799bb10e94bc2bdf455bc6cc00516197db930"
+  },
+  "nodeGroups": [],
+  "id": "Dyk0gu8lIp68QZTG",
+  "tags": []
+}
