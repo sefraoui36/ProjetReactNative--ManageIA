@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Modal,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -19,6 +18,8 @@ import {
   TENDANCES_MENSUELLES,
 } from './mockData';
 import { fetchVentesAchats } from './ventesAchatsService';
+import { Theme, useTheme } from '../../ui/theme';
+import Rise from '../../ui/Rise';
 
 type Onglet = 'ventes' | 'achats';
 type FicheSelection =
@@ -31,6 +32,8 @@ const FILTRES_VENTES = ['Tous', 'Énergie', 'Électronique', 'Accessoires'];
 const FILTRES_ACHATS = ['Tous', 'Fiable', 'En retard', 'À surveiller'];
 
 export default function VentesAchatsScreen() {
+  const { t: theme } = useTheme();
+  const styles = makeStyles(theme);
   const [onglet, setOnglet] = useState<Onglet>('ventes');
   const [recherche, setRecherche] = useState('');
   const [filtreVente, setFiltreVente] = useState('Tous');
@@ -118,7 +121,7 @@ export default function VentesAchatsScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <Text style={styles.titre}>Ventes & Achats</Text>
         <Text style={styles.sousTitre}>
@@ -163,7 +166,7 @@ export default function VentesAchatsScreen() {
               ? 'Rechercher un produit ou un client...'
               : 'Rechercher un fournisseur ou une catégorie...'
           }
-          placeholderTextColor="#94A3B8"
+          placeholderTextColor={theme.muted}
           value={recherche}
           onChangeText={setRecherche}
         />
@@ -205,7 +208,7 @@ export default function VentesAchatsScreen() {
               </View>
               <View style={styles.kpiCard}>
                 <Text style={styles.kpiLabel}>Marge brute</Text>
-                <Text style={[styles.kpiValue, { color: '#059669' }]}>
+                <Text style={[styles.kpiValue, { color: theme.success }]}>
                   {margeTotale.toLocaleString()} DH
                 </Text>
               </View>
@@ -238,9 +241,9 @@ export default function VentesAchatsScreen() {
             {produitsFiltres.map((p) => {
               const marge = (p.prixVente - p.coutAchat) * p.quantiteVendue;
               return (
+                <Rise key={p.id}>
                 <TouchableOpacity
-                  key={p.id}
-                  style={styles.listItem}
+          style={styles.listItem}
                   onPress={() => setFiche({ type: 'produit', data: p })}
                 >
                   <View style={{ flex: 1 }}>
@@ -272,6 +275,7 @@ export default function VentesAchatsScreen() {
                     </Text>
                   </View>
                 </TouchableOpacity>
+                </Rise>
               );
             })}
 
@@ -280,9 +284,9 @@ export default function VentesAchatsScreen() {
               Clients les plus rentables
             </Text>
             {clientsFiltres.map((c) => (
+              <Rise key={c.id}>
               <TouchableOpacity
-                key={c.id}
-                style={styles.listItem}
+          style={styles.listItem}
                 onPress={() => setFiche({ type: 'client', data: c })}
               >
                 <View style={{ flex: 1 }}>
@@ -300,6 +304,7 @@ export default function VentesAchatsScreen() {
                   </Text>
                 </View>
               </TouchableOpacity>
+              </Rise>
             ))}
           </>
         ) : (
@@ -308,7 +313,7 @@ export default function VentesAchatsScreen() {
             <View style={styles.kpiRow}>
               <View style={styles.kpiCard}>
                 <Text style={styles.kpiLabel}>Coût total achats</Text>
-                <Text style={[styles.kpiValue, { color: '#DC2626' }]}>
+                <Text style={[styles.kpiValue, { color: theme.danger }]}>
                   {coutTotalAchats.toLocaleString()} DH
                 </Text>
               </View>
@@ -321,9 +326,9 @@ export default function VentesAchatsScreen() {
             {/* Liste Fournisseurs */}
             <Text style={styles.sectionTitle}>Analyse des fournisseurs</Text>
             {fournisseursFiltres.map((f) => (
+              <Rise key={f.id}>
               <TouchableOpacity
-                key={f.id}
-                style={styles.listItem}
+          style={styles.listItem}
                 onPress={() => setFiche({ type: 'fournisseur', data: f })}
               >
                 <View style={{ flex: 1 }}>
@@ -350,6 +355,7 @@ export default function VentesAchatsScreen() {
                   </Text>
                 </View>
               </TouchableOpacity>
+              </Rise>
             ))}
           </>
         )}
@@ -431,73 +437,73 @@ export default function VentesAchatsScreen() {
           </View>
         </View>
       </Modal>
-    </SafeAreaView>
+    </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
+const makeStyles = (t: Theme) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: t.bg },
   scrollContent: { padding: 16, paddingBottom: 32 },
-  titre: { fontSize: 24, fontWeight: '700', color: '#0F172A' },
-  sousTitre: { fontSize: 13, color: '#64748B', marginBottom: 16 },
+  titre: { fontSize: 24, fontWeight: '700', color: t.text },
+  sousTitre: { fontSize: 13, color: t.muted, marginBottom: 16 },
   tabsRow: {
     flexDirection: 'row',
-    backgroundColor: '#E2E8F0',
+    backgroundColor: t.soft,
     borderRadius: 10,
     padding: 4,
     marginBottom: 12,
   },
   tab: { flex: 1, paddingVertical: 8, alignItems: 'center', borderRadius: 8 },
-  tabActif: { backgroundColor: '#1E293B' },
-  tabText: { fontSize: 14, fontWeight: '600', color: '#334155' },
-  tabTextActif: { color: '#FFFFFF' },
+  tabActif: { backgroundColor: t.accent },
+  tabText: { fontSize: 14, fontWeight: '600', color: t.text },
+  tabTextActif: { color: t.onAccent },
   searchInput: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: t.card,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: t.border,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 14,
-    color: '#0F172A',
+    color: t.text,
     marginBottom: 10,
   },
   filtresRow: { flexDirection: 'row', marginBottom: 14 },
   chip: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: t.card,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: t.border,
     borderRadius: 20,
     paddingHorizontal: 14,
     paddingVertical: 6,
     marginRight: 8,
   },
-  chipActif: { backgroundColor: '#2563EB', borderColor: '#2563EB' },
-  chipText: { fontSize: 13, color: '#334155', fontWeight: '500' },
-  chipTextActif: { color: '#FFFFFF' },
+  chipActif: { backgroundColor: t.accent, borderColor: t.accent },
+  chipText: { fontSize: 13, color: t.text, fontWeight: '500' },
+  chipTextActif: { color: t.onAccent },
   kpiRow: { flexDirection: 'row', gap: 10, marginBottom: 14 },
   kpiCard: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: t.card,
     borderRadius: 12,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: t.border,
   },
-  kpiLabel: { fontSize: 12, color: '#64748B', marginBottom: 4 },
-  kpiValue: { fontSize: 18, fontWeight: '700', color: '#0F172A' },
+  kpiLabel: { fontSize: 12, color: t.muted, marginBottom: 4 },
+  kpiValue: { fontSize: 18, fontWeight: '700', color: t.text },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: t.card,
     borderRadius: 12,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: t.border,
     marginBottom: 16,
   },
   sectionTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#0F172A',
+    color: t.text,
     marginBottom: 10,
   },
   chartRow: {
@@ -511,39 +517,39 @@ const styles = StyleSheet.create({
   barTrack: {
     width: 18,
     height: 80,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: t.soft,
     borderRadius: 6,
     justifyContent: 'flex-end',
     overflow: 'hidden',
   },
-  barFill: { width: '100%', backgroundColor: '#2563EB', borderRadius: 6 },
-  barLabel: { fontSize: 11, color: '#64748B', marginTop: 4 },
+  barFill: { width: '100%', backgroundColor: t.accent, borderRadius: 6 },
+  barLabel: { fontSize: 11, color: t.muted, marginTop: 4 },
   listItem: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: t.card,
     borderRadius: 12,
     padding: 14,
     marginBottom: 8,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: t.border,
   },
-  itemTitle: { fontSize: 15, fontWeight: '600', color: '#0F172A' },
-  itemSub: { fontSize: 12, color: '#64748B', marginTop: 2 },
+  itemTitle: { fontSize: 15, fontWeight: '600', color: t.text },
+  itemSub: { fontSize: 12, color: t.muted, marginTop: 2 },
   itemRight: { alignItems: 'flex-end', justifyContent: 'center' },
-  itemValue: { fontSize: 14, fontWeight: '700', color: '#0F172A' },
+  itemValue: { fontSize: 14, fontWeight: '700', color: t.text },
   badgeText: { fontSize: 11, fontWeight: '600', marginTop: 3 },
-  badgeVert: { color: '#059669' },
-  badgeRouge: { color: '#DC2626' },
+  badgeVert: { color: t.success },
+  badgeRouge: { color: t.danger },
   badgeOrange: { color: '#D97706' },
-  badgeGris: { color: '#64748B' },
+  badgeGris: { color: t.muted },
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(15, 23, 42, 0.5)',
     justifyContent: 'flex-end',
   },
   modalContent: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: t.card,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: 20,
@@ -551,16 +557,16 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#0F172A',
+    color: t.text,
     marginBottom: 12,
   },
-  modalRow: { fontSize: 15, color: '#334155', marginBottom: 8 },
+  modalRow: { fontSize: 15, color: t.text, marginBottom: 8 },
   closeBtn: {
     marginTop: 14,
-    backgroundColor: '#1E293B',
+    backgroundColor: t.accent,
     borderRadius: 10,
     paddingVertical: 12,
     alignItems: 'center',
   },
-  closeBtnText: { color: '#FFFFFF', fontWeight: '600', fontSize: 15 },
+  closeBtnText: { color: t.onAccent, fontWeight: '600', fontSize: 15 },
 });

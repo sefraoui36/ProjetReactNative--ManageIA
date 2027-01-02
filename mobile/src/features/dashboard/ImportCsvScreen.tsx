@@ -1,8 +1,12 @@
 import React, { useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { CsvPreviewRow, SIMULATED_CSV_ROWS } from "./mockData";
+import { Theme, useTheme } from '../../ui/theme';
+import Rise from '../../ui/Rise';
 
 export default function ImportCsvScreen() {
+  const { t: theme } = useTheme();
+  const styles = makeStyles(theme);
   const [rows, setRows] = useState<CsvPreviewRow[]>([]);
   const [status, setStatus] = useState<string>(
     "Aucune donnée chargée pour le moment."
@@ -42,49 +46,51 @@ export default function ImportCsvScreen() {
       <Text style={styles.status}>{status}</Text>
 
       {rows.map((row) => (
-        <View key={row.produit} style={styles.rowCard}>
+        <Rise key={row.produit}>
+        <View style={styles.rowCard}>
           <Text style={styles.rowTitle}>{row.produit}</Text>
           <Text style={styles.rowMeta}>
             Stock : {row.stock_actuel} • Ventes moy. : {row.ventes_jour_moy}/j •{" "}
             {row.fournisseur}
           </Text>
         </View>
+        </Rise>
       ))}
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F8FAFC" },
+const makeStyles = (t: Theme) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: t.bg },
   content: { padding: 16, gap: 12 },
-  title: { fontSize: 22, fontWeight: "700", color: "#0F172A" },
-  subtitle: { fontSize: 13, color: "#64748B" },
+  title: { fontSize: 22, fontWeight: "700", color: t.text },
+  subtitle: { fontSize: 13, color: t.muted },
   actions: { gap: 8 },
   primaryBtn: {
-    backgroundColor: "#1D4ED8",
+    backgroundColor: t.accent,
     paddingVertical: 14,
     borderRadius: 12,
     alignItems: "center",
   },
-  primaryBtnText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
+  primaryBtnText: { color: t.onAccent, fontSize: 14, fontWeight: "700" },
   secondaryBtn: {
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: t.border,
     paddingVertical: 12,
     borderRadius: 12,
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: t.card,
   },
-  secondaryBtnText: { color: "#334155", fontSize: 13, fontWeight: "600" },
-  status: { fontSize: 13, fontWeight: "600", color: "#0F172A" },
+  secondaryBtnText: { color: t.text, fontSize: 13, fontWeight: "600" },
+  status: { fontSize: 13, fontWeight: "600", color: t.text },
   rowCard: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: t.card,
     borderRadius: 12,
     padding: 14,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: t.border,
     gap: 4,
   },
-  rowTitle: { fontSize: 14, fontWeight: "700", color: "#0F172A" },
-  rowMeta: { fontSize: 12, color: "#475569" },
+  rowTitle: { fontSize: 14, fontWeight: "700", color: t.text },
+  rowMeta: { fontSize: 12, color: t.muted },
 });
